@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Caveat:wght@400..700&family=Cormorant+Garamond:ital,wght@0,400..700;1,400..700&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Papernotes';src:url('Papernotes.ttf') format('truetype');font-display:swap}
 /* VOICE: tender, elegant, private — a paper planner that happens to live on an iPad.
    IDEA: a bound agenda with a burgundy spine, striped pink page headers, dashed stitching and month tabs on the edge.
    PICTURE: each page is the working thing itself — calendar grids, hour lines, stamp cards, habit dots.
@@ -256,6 +257,9 @@ body.pen .penbar .tools{display:flex}
 .flexb{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .stars{display:flex;gap:2px}.stars button{border:0;background:none;font-size:20px;color:var(--line);width:28px;height:36px;padding:0}.stars button.on{color:var(--gold)}
 :focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.f.hw,.cell textarea.hw,.paper textarea.hw{font-family:var(--fh)!important;font-size:21px!important;letter-spacing:.01em}
+textarea.f.hw{line-height:32px}
+body[data-fh=none] .hw{font-family:var(--ft)!important;font-size:var(--fz)!important}
 @media (max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1060px){
  .app{grid-template-columns:minmax(0,1fr)}
@@ -425,7 +429,10 @@ function toast(h,ms=4200){const t=document.createElement('div');t.className='toa
 function ask(title,msg,yes,yesLabel='Sí, borrar'){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div role="dialog" aria-modal="true"><h3>${title}</h3><p class="muted">${msg}</p><div class="row"><button class="btn" data-n>Cancelar</button><button class="btn pri" data-y>${yesLabel}</button></div></div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target.closest('[data-y]')){m.remove();yes()}else if(e.target.closest('[data-n]')||e.target===m)m.remove()})}
 const money=n=>{try{return new Intl.NumberFormat('es-MX',{style:'currency',currency:C().cur||'MXN',maximumFractionDigits:0}).format(n||0)}catch(e){return '$'+Math.round(n||0)}};
 const editing=()=>{const a=document.activeElement;return a&&a.closest&&a.closest('#pg')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
-function F(k,p,o={}){const v=gp(D(k),p)??'';const t=o.t||'text';const a=`data-b="${esc(k+'|'+p)}" class="f ${o.c||''}" ${o.r?'data-r="1"':''} aria-label="${esc(o.ph||o.lab||p)}"`;
+function hwPath(k,p){const ks=p.split('.');const last=ks.pop();const par=ks.length?gp(D(k),ks.join('.')):D(k);if(Array.isArray(par))return null;return (ks.length?ks.join('.')+'.':'')+'_h_'+last}
+function isHw(k,p){const hp=hwPath(k,p);return hp?!!gp(D(k),hp):!!((D(k)._hw||{})[p])}
+function setHw(k,p,on){const hp=hwPath(k,p);if(hp){if(!!gp(D(k),hp)===on)return;sp(D(k),hp,on?1:0)}else{const m=D(k)._hw=D(k)._hw||{};if(!!m[p]===on)return;if(on)m[p]=1;else delete m[p]}touch(k)}
+function F(k,p,o={}){const v=gp(D(k),p)??'';const t=o.t||'text';const a=`data-b="${esc(k+'|'+p)}" class="f ${o.c||''} ${isHw(k,p)?'hw':''}" ${o.r?'data-r="1"':''} aria-label="${esc(o.ph||o.lab||p)}"`;
  if(t==='area')return `<textarea ${a} rows="${o.rows||2}" placeholder="${esc(o.ph||'')}">${esc(v)}</textarea>`;
  if(t==='check')return `<input type="checkbox" ${a} ${v?'checked':''}>`;
  if(t==='select')return `<select ${a}><option value="">${esc(o.ph||'—')}</option>${o.opts.map(x=>`<option ${String(x)===String(v)?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
@@ -558,7 +565,7 @@ R.mes=a=>{const m=okM(a);if(focus.getFullYear()!==Y||focus.getMonth()!==m)focus=
  return {keys:[k,'core','ciclo','prest'],ink:'ink-mes-'+pad(m+1),t:'Mi mes',s:fmtLong(TODAY),prev:m>0?'mes-'+pad(m):null,next:m<11?'mes-'+pad(m+2):null,today:TODAY.getFullYear()===Y?'mes-'+pad(TODAY.getMonth()+1):null,
  body(){const st=mon(new Date(Y,m,1)),n=dim(Y,m),rows=Math.ceil((((new Date(Y,m,1).getDay()+6)%7)+n)/7);const per=periodDays();
   let g=DC.map(x=>`<b>${x}</b>`).join('');for(let i=0;i<rows*7;i++){const d=addD(st,i),inm=d.getMonth()===m;
-   g+=inm?`<div class="cell ${iso(d)===TI?'t':''}"><a class="dn" href="#dia-${iso(d)}" aria-label="Abrir ${d.getDate()} de ${MES[m]}">${d.getDate()}</a>${pills(d)}<textarea data-b="${k}|c.${d.getDate()}" aria-label="Notas del ${d.getDate()}">${esc((D(k).c||{})[d.getDate()])}</textarea></div>`:`<div class="cell o"><span class="note" style="padding:6px">${d.getDate()}</span></div>`}
+   g+=inm?`<div class="cell ${iso(d)===TI?'t':''}"><a class="dn" href="#dia-${iso(d)}" aria-label="Abrir ${d.getDate()} de ${MES[m]}">${d.getDate()}</a>${pills(d)}<textarea class="${isHw(k,'c.'+d.getDate())?'hw':''}" data-b="${k}|c.${d.getDate()}" aria-label="Notas del ${d.getDate()}">${esc((D(k).c||{})[d.getDate()])}</textarea></div>`:`<div class="cell o"><span class="note" style="padding:6px">${d.getDate()}</span></div>`}
   return `<div class="mcover"><h2>${MES[m]}</h2><p>${esc((q=>q[(m*3+5)%q.length])(quotes()))}</p></div>
   <div class="mgrid">${g}</div>
   <div class="pg"><div class="chips" style="margin-bottom:18px">${weeksOfMonth(m).map((w,i)=>`<a class="chip" href="#sem-${iso(w)}">Semana ${i+1} · ${w.getDate()} ${MC[w.getMonth()]}</a>`).join('')}<a class="chip" href="#habitos-${pad(m+1)}">Hábitos</a><a class="chip" href="#finanzas-${pad(m+1)}">Finanzas</a><a class="chip" href="#reflexion-${pad(m+1)}">Reflexión</a><a class="chip" href="#wrapped-${pad(m+1)}">Wrapped</a></div>
@@ -804,7 +811,7 @@ R.wrapped=a=>{const m=okM(a);return {keys:[mK(m),'core'],ink:false,t:`Wrapped <e
 
 R.notas=a=>{const ns=arr('core','notes');
  if(a){const i=ns.findIndex(x=>x&&x.id===a);if(i<0)return R.notas();const x=ns[i];return {keys:['core'],ink:'ink-nota-'+x.id,t:esc(x.t||'Nota sin título'),s:'<a href="#notas">‹ Todas mis notas</a>',
-  body:()=>`<div class="pg"><div class="grid g2" style="margin-bottom:14px"><label>${F('core',`notes.${i}.t`,{ph:'Título de la nota'})}</label><label>${F('core',`notes.${i}.pa`,{t:'select',ph:'Tipo de hoja',opts:['rayas','cuadricula','puntos','blanco'],r:1})}</label></div><div class="paper ${esc(x.pa||'rayas')}"><textarea data-b="core|notes.${i}.tx" aria-label="Nota">${esc(x.tx||'')}</textarea></div></div>`}}
+  body:()=>`<div class="pg"><div class="grid g2" style="margin-bottom:14px"><label>${F('core',`notes.${i}.t`,{ph:'Título de la nota'})}</label><label>${F('core',`notes.${i}.pa`,{t:'select',ph:'Tipo de hoja',opts:['rayas','cuadricula','puntos','blanco'],r:1})}</label></div><div class="paper ${esc(x.pa||'rayas')}"><textarea class="${isHw('core','notes.'+i+'.tx')?'hw':''}" data-b="core|notes.${i}.tx" aria-label="Nota">${esc(x.tx||'')}</textarea></div></div>`}}
  return {keys:['core'],ink:false,t:'Notas',s:'Hojas libres para escribir o dibujar con la pluma',body:()=>`<div class="pg"><div class="grid g3">${ns.map((x,i)=>x?`<a class="card" style="text-decoration:none;min-height:140px" href="#notas-${esc(x.id)}"><h2>${esc(x.t||'Nota sin título')}</h2><p class="note">${esc((x.tx||'').slice(0,90))}</p></a>`:'').join('')}<button class="card add" style="min-height:140px;justify-self:stretch;margin:0" data-act="note">+ Nueva hoja</button></div></div>`}};
 
 let QQ='';
@@ -821,6 +828,7 @@ function routeOf(k,p){let m;if(m=k.match(/^d-(.+)$/)){const d=pd(m[1]);const l=`
 R.ajustes=()=>({keys:['core'],ink:false,t:'Ajustes',s:'Haz tu agenda tuya',body(){const c=C();const order=(Array.isArray(c.wo)?c.wo:[]).concat(WIDGETS.map(x=>x[0])).filter((x,i,a)=>a.indexOf(x)===i&&WIDGETS.some(w=>w[0]===x));
  return `<div class="pg"><div class="grid g2"><div class="card"><h2>Estilo</h2><label>${F('core','pre',{t:'select',ph:'Coquette burdeos (predeterminado)',opts:['lunares','rosa','noche'],r:1})}<span class="note">Tema: lunares = lomo con lunares · rosa = rosa palo · noche = modo oscuro</span></label>
   <label style="display:block;margin-top:10px">${F('core','fd',{t:'select',ph:'Bodoni Moda',opts:['Playfair Display','Cormorant Garamond','DM Serif Display'],r:1})}<span class="note">Letra de títulos</span></label>
+  <label style="display:block;margin-top:10px">${F('core','fh',{t:'select',ph:'Papernotes',opts:['Caveat','Igual que el teclado'],r:1})}<span class="note">Letra de lo que escribes con el lápiz en modo Texto (Papernotes necesita el archivo Papernotes.ttf en tu GitHub; mientras, se usa Caveat)</span></label>
   <label style="display:block;margin-top:10px">${F('core','ft',{t:'select',ph:'Inter (clásica)',opts:['Caveat','Cormorant Garamond'],r:1})}<span class="note">Letra de lo que tecleas (Caveat parece escrita a mano)</span></label>
   <label style="display:block;margin-top:10px">${F('core','name',{ph:'Tu nombre'})}<span class="note">Nombre para el saludo y la portada</span></label></div>
  <div class="card"><h2>Pluma y horario</h2><p class="muted" style="margin-top:0">En modo <b>Tinta</b> (botón de abajo) el lápiz escribe a mano y se queda así; con el dedo tocas, tecleas y te desplazas. En modo <b>Texto</b> el iPad convierte tu letra a texto dentro de los campos.</p><label class="hbt">${F('core','fingerdraw',{t:'check'})} Dibujar también con el dedo (si no tienes lápiz)</label>
@@ -836,7 +844,7 @@ R.ajustes=()=>({keys:['core'],ink:false,t:'Ajustes',s:'Haz tu agenda tuya',body(
 /* ---------- render ---------- */
 let curV=null,lastRaw=null,pendingFocus=null;
 function parse(){const h=decodeURIComponent(location.hash.slice(1))||'portada';const i=h.indexOf('-');const n=i<0?h:h.slice(0,i),a=i<0?null:h.slice(i+1);return R[n]?{name:n,arg:a,raw:h}:{name:'inicio',arg:null,raw:'inicio'}}
-function applyTheme(){const c=C();document.body.dataset.pre=c.pre||'coquette';document.body.dataset.ft=c.ft||'Inter';document.documentElement.style.setProperty('--fd',`'${c.fd||'Bodoni Moda'}'`);document.documentElement.style.setProperty('--ft',`'${c.ft||'Inter'}'`)}
+function applyTheme(){const c=C();const fh=c.fh||'Papernotes';document.body.dataset.fh=fh==='Igual que el teclado'?'none':'x';document.documentElement.style.setProperty('--fh',fh==='Caveat'?"'Caveat',cursive":"'Papernotes','Caveat',cursive");document.body.dataset.pre=c.pre||'coquette';document.body.dataset.ft=c.ft||'Inter';document.documentElement.style.setProperty('--fd',`'${c.fd||'Bodoni Moda'}'`);document.documentElement.style.setProperty('--ft',`'${c.ft||'Inter'}'`)}
 function draw(keep){const r=parse();const v=R[r.name](r.arg);curV=v;const sc=$('#main');const top=keep?sc.scrollTop:0;applyTheme();
  $('#sheet').className=v.full?'cover':'';$('#pg').innerHTML=(v.full?'':head(v))+v.body();
  $('#tbt').innerHTML=r.name==='portada'?'Mi Agenda 2027':(v.t||'').replace(/<[^>]+>/g,'');
@@ -851,9 +859,17 @@ function route(){document.body.classList.remove('drawer');const r=parse();const 
 
 /* ---------- events ---------- */
 const pg=$('#pg');
+let lastKey=0,lastPenAt=0,lastPenEl=null;
+document.addEventListener('keydown',()=>{lastKey=Date.now()},true);
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='pen'){lastPenAt=Date.now();lastPenEl=e.target.closest&&e.target.closest('[data-b]')}},true);
+document.addEventListener('beforeinput',e=>{const el=e.target.closest&&e.target.closest('[data-b]');if(!el||!/^(INPUT|TEXTAREA)$/.test(el.tagName)||/checkbox|number|date|url/.test(el.type))return;
+ const now=Date.now();const penRecent=now-lastPenAt<12000&&(!lastPenEl||lastPenEl===el);const noKey=now-lastKey>600;const it=e.inputType||'';
+ if(noKey&&(penRecent||(it==='insertText'&&e.data&&e.data.length>1))&&!/^delete|insertReplacementText|insertFromPaste/.test(it)){el.dataset.hwPending='1'}},true);
 function onField(e){const el=e.target.closest('[data-b]');if(!el)return;const i=el.dataset.b.indexOf('|');const k=el.dataset.b.slice(0,i),p=el.dataset.b.slice(i+1);
  let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':num(el.value)):el.value;const old=gp(D(k),p);
- if(!(old===v||(old==null&&v===''))){put(k,p,v);if(/^(pre|fd|ft)$/.test(p)&&k==='core')applyTheme();if(!el.dataset.r)curV&&curV.upd&&curV.upd.call(curV)}
+ if(el.dataset.hwPending){delete el.dataset.hwPending;if(!isHw(k,p)){setHw(k,p,true);el.classList.add('hw')}}
+ if(v===''&&/INPUT|TEXTAREA/.test(el.tagName)&&isHw(k,p)){setHw(k,p,false);el.classList.remove('hw')}
+ if(!(old===v||(old==null&&v===''))){put(k,p,v);if(/^(pre|fd|ft|fh)$/.test(p)&&k==='core')applyTheme();if(!el.dataset.r)curV&&curV.upd&&curV.upd.call(curV)}
  if(el.dataset.r&&e.type==='change')draw(true)}
 pg.addEventListener('input',onField);pg.addEventListener('change',onField);
 pg.addEventListener('change',e=>{const f=e.target.closest('[data-photo]');if(f&&f.files&&f.files[0])loadPhoto(f.files[0],f.dataset.photo,+f.dataset.max||900);const r=e.target.closest('[data-act-file]');if(r&&r.files&&r.files[0]){r.files[0].text().then(restore)}});
