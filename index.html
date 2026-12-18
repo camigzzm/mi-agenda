@@ -95,7 +95,8 @@ body.pen #pg{-webkit-user-select:none;user-select:none}
 select.f{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:20px}
 textarea.f{resize:vertical;line-height:32px;padding:0 2px;border:0;background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);background-attachment:local;min-height:64px}
 textarea.f:focus{background-color:color-mix(in srgb,var(--blush) 40%,transparent)}
-body[data-ft=Caveat] .f{font-size:22px}body[data-ft=Caveat] textarea.f{line-height:32px}
+body[data-ft=Caveat] .f,body[data-ft=Papernotes] .f{font-size:21px}
+body[data-ft=Papernotes] .paper textarea,body[data-ft=Papernotes] .wd .f{font-size:19px}body[data-ft=Caveat] textarea.f,body[data-ft=Papernotes] textarea.f{line-height:32px}
 input[type=checkbox].f{width:24px;height:24px;flex:none;border:1.5px solid var(--rose);border-radius:50%;padding:0;margin:8px 0;cursor:pointer}
 input[type=checkbox].f:checked{background:var(--rose) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
 input[type=date].f{min-height:40px}
@@ -131,7 +132,7 @@ input[type=date].f{min-height:40px}
 .cell .dn:hover{background:var(--pink)}
 .cell.t .dn{background:var(--acc);color:var(--paper)}
 .cell textarea{flex:1;border:0;background:transparent;resize:none;font:14px/1.35 var(--ft);color:var(--ink);padding:2px;outline:none;width:100%}
-body[data-ft=Caveat] .cell textarea{font-size:18px}
+body[data-ft=Caveat] .cell textarea,body[data-ft=Papernotes] .cell textarea{font-size:17px}
 .cell .pd{position:absolute;top:10px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--rose)}
 /* day */
 .hours .hr{display:grid;grid-template-columns:62px minmax(0,1fr) 30px;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
@@ -829,7 +830,7 @@ R.ajustes=()=>({keys:['core'],ink:false,t:'Ajustes',s:'Haz tu agenda tuya',body(
  return `<div class="pg"><div class="grid g2"><div class="card"><h2>Estilo</h2><label>${F('core','pre',{t:'select',ph:'Coquette burdeos (predeterminado)',opts:['lunares','rosa','noche'],r:1})}<span class="note">Tema: lunares = lomo con lunares · rosa = rosa palo · noche = modo oscuro</span></label>
   <label style="display:block;margin-top:10px">${F('core','fd',{t:'select',ph:'Bodoni Moda',opts:['Playfair Display','Cormorant Garamond','DM Serif Display'],r:1})}<span class="note">Letra de títulos</span></label>
   <label style="display:block;margin-top:10px">${F('core','fh',{t:'select',ph:'Papernotes',opts:['Caveat','Igual que el teclado'],r:1})}<span class="note">Letra de lo que escribes con el lápiz en modo Texto (Papernotes necesita el archivo Papernotes.ttf en tu GitHub; mientras, se usa Caveat)</span></label>
-  <label style="display:block;margin-top:10px">${F('core','ft',{t:'select',ph:'Inter (clásica)',opts:['Caveat','Cormorant Garamond'],r:1})}<span class="note">Letra de lo que tecleas (Caveat parece escrita a mano)</span></label>
+  <label style="display:block;margin-top:10px">${F('core','ft',{t:'select',ph:'Papernotes',opts:['Inter','Caveat','Cormorant Garamond'],r:1})}<span class="note">Letra de lo que tecleas</span></label>
   <label style="display:block;margin-top:10px">${F('core','name',{ph:'Tu nombre'})}<span class="note">Nombre para el saludo y la portada</span></label></div>
  <div class="card"><h2>Pluma y horario</h2><p class="muted" style="margin-top:0">En modo <b>Tinta</b> (botón de abajo) el lápiz escribe a mano y se queda así; con el dedo tocas, tecleas y te desplazas. En modo <b>Texto</b> el iPad convierte tu letra a texto dentro de los campos.</p><label class="hbt">${F('core','fingerdraw',{t:'check'})} Dibujar también con el dedo (si no tienes lápiz)</label>
   <div class="grid g2" style="margin-top:10px"><label>${F('core','h0',{t:'num',ph:'5'})}<span class="note">Hora de inicio del día (0–23)</span></label><label>${F('core','h1',{t:'num',ph:'23'})}<span class="note">Hora de fin del día</span></label></div>
@@ -844,7 +845,7 @@ R.ajustes=()=>({keys:['core'],ink:false,t:'Ajustes',s:'Haz tu agenda tuya',body(
 /* ---------- render ---------- */
 let curV=null,lastRaw=null,pendingFocus=null;
 function parse(){const h=decodeURIComponent(location.hash.slice(1))||'portada';const i=h.indexOf('-');const n=i<0?h:h.slice(0,i),a=i<0?null:h.slice(i+1);return R[n]?{name:n,arg:a,raw:h}:{name:'inicio',arg:null,raw:'inicio'}}
-function applyTheme(){const c=C();const fh=c.fh||'Papernotes';document.body.dataset.fh=fh==='Igual que el teclado'?'none':'x';document.documentElement.style.setProperty('--fh',fh==='Caveat'?"'Caveat',cursive":"'Papernotes','Caveat',cursive");document.body.dataset.pre=c.pre||'coquette';document.body.dataset.ft=c.ft||'Inter';document.documentElement.style.setProperty('--fd',`'${c.fd||'Bodoni Moda'}'`);document.documentElement.style.setProperty('--ft',`'${c.ft||'Inter'}'`)}
+function applyTheme(){const c=C();const fh=c.fh||'Papernotes';document.body.dataset.fh=fh==='Igual que el teclado'?'none':'x';document.documentElement.style.setProperty('--fh',fh==='Caveat'?"'Caveat',cursive":"'Papernotes','Caveat',cursive");document.body.dataset.pre=c.pre||'coquette';const ft=c.ft||'Papernotes';document.body.dataset.ft=ft;document.documentElement.style.setProperty('--fd',`'${c.fd||'Bodoni Moda'}'`);document.documentElement.style.setProperty('--ft',ft==='Papernotes'?"'Papernotes','Caveat',cursive":`'${ft}'`)}
 function draw(keep){const r=parse();const v=R[r.name](r.arg);curV=v;const sc=$('#main');const top=keep?sc.scrollTop:0;applyTheme();
  $('#sheet').className=v.full?'cover':'';$('#pg').innerHTML=(v.full?'':head(v))+v.body();
  $('#tbt').innerHTML=r.name==='portada'?'Mi Agenda 2027':(v.t||'').replace(/<[^>]+>/g,'');
